@@ -81,7 +81,24 @@ public partial class MainWindow : Window
         try
         {
             // Use MetadataLoadContext for safer loading without executing code
-            var resolver = new PathAssemblyResolver(new[] { filePath, typeof(object).Assembly.Location });
+            // Include common framework assembly paths for better compatibility
+            var assemblyPaths = new List<string> { filePath };
+            
+            // Add runtime directory assemblies
+            var runtimeDirectory = Path.GetDirectoryName(typeof(object).Assembly.Location);
+            if (runtimeDirectory != null && Directory.Exists(runtimeDirectory))
+            {
+                assemblyPaths.AddRange(Directory.GetFiles(runtimeDirectory, "*.dll"));
+            }
+            
+            // Add assembly directory assemblies
+            var assemblyDirectory = Path.GetDirectoryName(filePath);
+            if (assemblyDirectory != null && Directory.Exists(assemblyDirectory))
+            {
+                assemblyPaths.AddRange(Directory.GetFiles(assemblyDirectory, "*.dll"));
+            }
+            
+            var resolver = new PathAssemblyResolver(assemblyPaths.Distinct());
             using var context = new MetadataLoadContext(resolver);
             var assembly = context.LoadFromAssemblyPath(filePath);
             
@@ -121,8 +138,19 @@ public partial class MainWindow : Window
             nodes.Add(assemblyNode);
             return true;
         }
-        catch
+        catch (BadImageFormatException)
         {
+            // Not a valid .NET assembly
+            return false;
+        }
+        catch (FileNotFoundException)
+        {
+            // File not found or dependency missing
+            return false;
+        }
+        catch (FileLoadException)
+        {
+            // Could not load the assembly
             return false;
         }
     }
@@ -369,8 +397,14 @@ public partial class MainWindow : Window
             nodes.Add(assemblyNode);
             return true;
         }
-        catch
+        catch (IOException)
         {
+            // File read error
+            return false;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            // Access denied
             return false;
         }
     }
@@ -872,8 +906,14 @@ public static class NativeDllReader
 
             return exports;
         }
-        catch
+        catch (EndOfStreamException)
         {
+            // Unexpected end of file during parsing
+            return null;
+        }
+        catch (IOException)
+        {
+            // File read error
             return null;
         }
     }
