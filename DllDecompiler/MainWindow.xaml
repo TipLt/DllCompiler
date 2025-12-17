@@ -1,0 +1,136 @@
+﻿<Window x:Class="DllDecompiler.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:DllDecompiler"
+        mc:Ignorable="d"
+        Title="DLL Decompiler - View Classes and Methods" Height="700" Width="1100"
+        WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <Style TargetType="TreeViewItem">
+            <Setter Property="IsExpanded" Value="False"/>
+        </Style>
+    </Window.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        
+        <!-- Menu Bar -->
+        <Menu Grid.Row="0">
+            <MenuItem Header="_File">
+                <MenuItem Header="_Open DLL..." Click="OpenDll_Click" InputGestureText="Ctrl+O"/>
+                <Separator/>
+                <MenuItem Header="_Exit" Click="Exit_Click" InputGestureText="Alt+F4"/>
+            </MenuItem>
+            <MenuItem Header="_View">
+                <MenuItem Header="_Expand All" Click="ExpandAll_Click"/>
+                <MenuItem Header="_Collapse All" Click="CollapseAll_Click"/>
+            </MenuItem>
+            <MenuItem Header="_Help">
+                <MenuItem Header="_About" Click="About_Click"/>
+            </MenuItem>
+        </Menu>
+        
+        <!-- Toolbar -->
+        <ToolBar Grid.Row="1">
+            <Button Content="📂 Open DLL" Click="OpenDll_Click" Padding="10,5" ToolTip="Open a DLL file to decompile"/>
+            <Separator/>
+            <Button Content="➕ Expand All" Click="ExpandAll_Click" Padding="10,5"/>
+            <Button Content="➖ Collapse All" Click="CollapseAll_Click" Padding="10,5"/>
+            <Separator/>
+            <TextBlock VerticalAlignment="Center" Margin="10,0">
+                <Run Text="Current File: "/>
+                <Run x:Name="CurrentFileLabel" Text="(No file loaded)" FontWeight="Bold"/>
+            </TextBlock>
+        </ToolBar>
+        
+        <!-- Main Content Area -->
+        <Grid Grid.Row="2" Margin="5">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="350" MinWidth="200"/>
+                <ColumnDefinition Width="5"/>
+                <ColumnDefinition Width="*" MinWidth="300"/>
+            </Grid.ColumnDefinitions>
+            
+            <!-- Left Panel: Assembly Tree -->
+            <GroupBox Grid.Column="0" Header="Assembly Structure" Margin="0,0,0,0">
+                <TreeView x:Name="AssemblyTreeView" 
+                          SelectedItemChanged="AssemblyTreeView_SelectedItemChanged"
+                          BorderThickness="0">
+                    <TreeView.ItemTemplate>
+                        <HierarchicalDataTemplate ItemsSource="{Binding Children}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding Icon}" Margin="0,0,5,0" FontFamily="Segoe UI Emoji"/>
+                                <TextBlock Text="{Binding Name}" ToolTip="{Binding FullName}"/>
+                            </StackPanel>
+                        </HierarchicalDataTemplate>
+                    </TreeView.ItemTemplate>
+                </TreeView>
+            </GroupBox>
+            
+            <!-- Splitter -->
+            <GridSplitter Grid.Column="1" Width="5" HorizontalAlignment="Stretch" Background="LightGray"/>
+            
+            <!-- Right Panel: Details -->
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                
+                <!-- Details Header -->
+                <GroupBox Grid.Row="0" Header="Member Information" Margin="5,0,0,5">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="100"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Type:" FontWeight="Bold" Margin="5"/>
+                        <TextBlock x:Name="DetailType" Grid.Row="0" Grid.Column="1" Margin="5" TextWrapping="Wrap"/>
+                        
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Name:" FontWeight="Bold" Margin="5"/>
+                        <TextBlock x:Name="DetailName" Grid.Row="1" Grid.Column="1" Margin="5" TextWrapping="Wrap"/>
+                        
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Full Name:" FontWeight="Bold" Margin="5"/>
+                        <TextBlock x:Name="DetailFullName" Grid.Row="2" Grid.Column="1" Margin="5" TextWrapping="Wrap"/>
+                        
+                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Attributes:" FontWeight="Bold" Margin="5"/>
+                        <TextBlock x:Name="DetailAttributes" Grid.Row="3" Grid.Column="1" Margin="5" TextWrapping="Wrap"/>
+                    </Grid>
+                </GroupBox>
+                
+                <!-- Signature/Details Text -->
+                <GroupBox Grid.Row="1" Header="Details" Margin="5,0,0,0">
+                    <TextBox x:Name="DetailTextBox" 
+                             IsReadOnly="True" 
+                             TextWrapping="Wrap" 
+                             VerticalScrollBarVisibility="Auto"
+                             HorizontalScrollBarVisibility="Auto"
+                             FontFamily="Consolas"
+                             FontSize="12"
+                             AcceptsReturn="True"
+                             BorderThickness="0"/>
+                </GroupBox>
+            </Grid>
+        </Grid>
+        
+        <!-- Status Bar -->
+        <StatusBar Grid.Row="3">
+            <StatusBarItem>
+                <TextBlock x:Name="StatusText" Text="Ready. Open a DLL file to view its structure."/>
+            </StatusBarItem>
+        </StatusBar>
+    </Grid>
+</Window>
